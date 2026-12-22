@@ -462,6 +462,22 @@ describe('ReadonlyRecord', () => {
     U.deepStrictEqual(_.insertAt('a', 1)(x), x)
   })
 
+  it('insertAt / deleteAt / updateAt / modifyAt with a __proto__ key', () => {
+    const withProto: _.ReadonlyRecord<string, number> = JSON.parse('{"__proto__":1,"a":2}')
+    const inserted = _.insertAt('__proto__', 5)({ a: 2 })
+    U.deepStrictEqual(Object.prototype.hasOwnProperty.call(inserted, '__proto__'), true)
+    U.deepStrictEqual(inserted['__proto__'], 5)
+    U.deepStrictEqual(Object.getPrototypeOf(inserted), Object.prototype)
+    // an existing own __proto__ key survives copying the record
+    U.deepStrictEqual(_.insertAt('b', 3)(withProto)['__proto__'], 1)
+    U.deepStrictEqual(_.deleteAt('a')(withProto)['__proto__'], 1)
+    U.deepStrictEqual(_.updateAt('__proto__', 9)(withProto), O.some(JSON.parse('{"__proto__":9,"a":2}')))
+    U.deepStrictEqual(
+      _.modifyAt('__proto__', (n: number) => n + 1)(withProto),
+      O.some(JSON.parse('{"__proto__":2,"a":2}'))
+    )
+  })
+
   it('deleteAt', () => {
     U.deepStrictEqual(_.deleteAt('a')({ a: 1, b: 2 }), { b: 2 })
     // should return the same reference if the key is missing

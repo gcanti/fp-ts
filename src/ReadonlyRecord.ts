@@ -44,6 +44,30 @@ import { PipeableWilt1, PipeableWither1, wiltDefault, Witherable1, witherDefault
 
 import Semigroup = Se.Semigroup
 
+// Assigning to `__proto__` would mutate the prototype instead of creating an
+// own property, so that key must be defined explicitly.
+const setKey = <A>(out: Record<string, A>, k: string, a: A): void => {
+  if (k === '__proto__') {
+    Object.defineProperty(out, k, {
+      value: a,
+      writable: true,
+      enumerable: true,
+      configurable: true
+    })
+  } else {
+    out[k] = a
+  }
+}
+
+// `Object.assign` also loses an own `__proto__` key of the source record.
+const copyRecord = <K extends string, A>(r: ReadonlyRecord<K, A>): Record<K, A> => {
+  const out: Record<K, A> = Object.assign({}, r)
+  if (_.has.call(r, '__proto__')) {
+    setKey(out, '__proto__', r['__proto__' as K])
+  }
+  return out
+}
+
 // -------------------------------------------------------------------------------------
 // model
 // -------------------------------------------------------------------------------------
@@ -236,8 +260,8 @@ export const upsertAt =
     if (_.has.call(r, k) && r[k] === a) {
       return r
     }
-    const out: Record<string, A> = Object.assign({}, r)
-    out[k] = a
+    const out: Record<string, A> = copyRecord(r)
+    setKey(out, k, a)
     return out
   }
 
@@ -275,7 +299,7 @@ export function deleteAt(k: string): <A>(r: ReadonlyRecord<string, A>) => Readon
     if (!_.has.call(r, k)) {
       return r
     }
-    const out: Record<string, A> = Object.assign({}, r)
+    const out: Record<string, A> = copyRecord(r)
     delete out[k]
     return out
   }
@@ -305,8 +329,8 @@ export const updateAt =
     if (r[k] === a) {
       return _.some(r)
     }
-    const out: Record<K, A> = Object.assign({}, r)
-    out[k] = a
+    const out: Record<K, A> = copyRecord(r)
+    setKey(out, k, a)
     return _.some(out)
   }
 
@@ -335,8 +359,8 @@ export const modifyAt =
     if (next === r[k]) {
       return _.some(r)
     }
-    const out: Record<K, A> = Object.assign({}, r)
-    out[k] = next
+    const out: Record<K, A> = copyRecord(r)
+    setKey(out, k, next)
     return _.some(out)
   }
 
