@@ -2812,6 +2812,9 @@ Added in v2.5.0
 
 Remove duplicates from an array, keeping the first occurrence of an element.
 
+Each element is compared with the distinct elements kept so far. For `n` distinct elements,
+this takes `n * (n - 1) / 2` calls to `E.equals`, so the worst-case number of comparisons is `O(n²)`.
+
 **Signature**
 
 ```ts

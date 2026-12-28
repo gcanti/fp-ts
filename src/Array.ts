@@ -1152,6 +1152,9 @@ export const elem: <A>(E: Eq<A>) => {
  * Creates a new `Array` removing duplicate elements, keeping the first occurrence of an element,
  * based on a `Eq<A>`.
  *
+ * Each element is compared with the distinct elements kept so far. For `n` distinct elements,
+ * this takes `n * (n - 1) / 2` calls to `E.equals`, so the worst-case number of comparisons is `O(n²)`.
+ *
  * @example
  * import { uniq } from 'fp-ts/Array'
  * import * as N from 'fp-ts/number'

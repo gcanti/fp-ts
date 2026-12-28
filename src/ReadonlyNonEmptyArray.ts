@@ -127,6 +127,9 @@ export const unsafeUpdateAt = <A>(i: number, a: A, as: ReadonlyNonEmptyArray<A>)
 /**
  * Remove duplicates from a `ReadonlyNonEmptyArray`, keeping the first occurrence of an element.
  *
+ * Each element is compared with the distinct elements kept so far. For `n` distinct elements,
+ * this takes `n * (n - 1) / 2` calls to `E.equals`, so the worst-case number of comparisons is `O(n²)`.
+ *
  * @example
  * import { uniq } from 'fp-ts/ReadonlyNonEmptyArray'
  * import * as N from 'fp-ts/number'
